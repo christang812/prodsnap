@@ -113,17 +113,7 @@ export default function DashboardPage() {
 
       const result = await res.json();
 
-      // Save generation record
-      await supabase.from("generations").insert({
-        user_id: user.id,
-        original_image_url: publicUrl,
-        scene_template: selectedScene,
-        result_image_url: result.imageUrl,
-        status: "completed",
-        prompt: result.prompt || "",
-      });
-
-      // Reload generations
+      // Reload generations & profile (trigger already incremented counter)
       await loadGenerations(user.id);
       await loadProfile(user.id);
 

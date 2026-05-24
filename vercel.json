@@ -2,5 +2,10 @@
   "github": {
     "silent": true,
     "autoAlias": false
-  }
+  },
+  "framework": "nextjs",
+  "installCommand": "bun install",
+  "buildCommand": "bun run build",
+  "outputDirectory": ".next",
+  "regions": ["hkg1"]
 }

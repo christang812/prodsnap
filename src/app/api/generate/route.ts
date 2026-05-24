@@ -106,11 +106,25 @@ export async function POST(request: NextRequest) {
     const result = await replicateResponse.json();
     const generatedUrl = result.output?.[0] || result.output;
 
+    // 3. Save generation record (trigger increments images_generated)
+    const { error: insertError } = await supabase.from("generations").insert({
+      user_id: user.id,
+      original_image_url: imageUrl,
+      scene_template: sceneTemplate,
+      result_image_url: generatedUrl,
+      status: "completed",
+      prompt,
+    });
+    if (insertError) {
+      console.error("Insert generation error:", insertError);
+    }
+
     return NextResponse.json({
       imageUrl: generatedUrl,
       prompt,
       imagesUsed: imagesUsed + 1,
       monthlyLimit,
+      generationId: insertError ? null : true,
     });
   } catch (error) {
     console.error("Generate API error:", error);
