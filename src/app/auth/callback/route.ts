@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -11,24 +11,25 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      // Create profile if it doesn't exist
+      // Create profile if it doesn't exist (use service_role to bypass RLS)
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        const { data: existingProfile } = await supabase
+        const serviceClient = await createServiceClient();
+        const { data: existingProfile } = await serviceClient
           .from("profiles")
           .select("id")
           .eq("id", user.id)
           .single();
 
         if (!existingProfile) {
-          await supabase.from("profiles").insert({
+          await serviceClient.from("profiles").insert({
             id: user.id,
             email: user.email,
             plan_tier: "free",
             images_generated: 0,
-            monthly_limit: 3, // Free tier: 3 images
+            monthly_limit: 3,
           });
         }
       }
