@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
             prompt,
             aspect_ratio: "4:3",
             output_format: "webp",
-            safety_tolerance: 2,
+            safety_tolerance: 1,
           },
         }),
       },

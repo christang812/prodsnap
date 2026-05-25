@@ -94,6 +94,43 @@ export async function POST(request: NextRequest) {
         const status = subAttrs.status;
         const customerEmail = subAttrs.user_email || subAttrs.customer_email;
         const customData = subAttrs.custom_data || {};
+        const variantId = subAttrs.variant_id;
+        const productId = subAttrs.product_id;
+
+        // Renewed → reset monthly quota
+        if (status === "active") {
+          const userId = await resolveUserId(customData, customerEmail);
+          if (userId) {
+            const { PRICING_PLANS } = await import("@/lib/types");
+            const planMap: Record<string, string> = {};
+            PRICING_PLANS.forEach((p) => {
+              planMap[p.variantId] = p.name.toLowerCase().replace(/\s+/g, "_");
+            });
+            const planTier =
+              planMap[variantId] ||
+              (variantId === "starter" ? "starter" : "pro");
+            const limitMap: Record<string, number> = {
+              starter: 50,
+              pro: 200,
+            };
+            const monthlyLimit = limitMap[planTier] || 50;
+
+            const { error } = await supabase.from("profiles").upsert(
+              {
+                id: userId,
+                plan_tier: planTier,
+                monthly_limit: monthlyLimit,
+                images_generated: 0, // Reset on renewal
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "id" },
+            );
+            if (error) {
+              console.error("Webhook subscription renew error:", error);
+            }
+          }
+          break;
+        }
 
         if (status === "cancelled" || status === "expired") {
           const userId = await resolveUserId(customData, customerEmail);

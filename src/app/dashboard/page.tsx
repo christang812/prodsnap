@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { UserProfile, GenerationRecord, SceneTemplate } from "@/lib/types";
 import { SCENE_TEMPLATES } from "@/lib/types";
+import { toast } from "sonner";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [generations, setGenerations] = useState<GenerationRecord[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -50,6 +52,7 @@ export default function DashboardPage() {
       setUser(user);
       await loadProfile(user.id);
       await loadGenerations(user.id);
+      await loadTotalCount(user.id);
       setLoading(false);
     };
     init();
@@ -72,6 +75,14 @@ export default function DashboardPage() {
       .order("created_at", { ascending: false })
       .limit(20);
     if (data) setGenerations(data);
+  };
+
+  const loadTotalCount = async (userId: string) => {
+    const { count } = await supabase
+      .from("generations")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId);
+    if (count !== null) setTotalCount(count);
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -121,9 +132,10 @@ export default function DashboardPage() {
       setSelectedFile(null);
       setPreviewUrl(null);
       setActiveTab("history");
+      toast.success("Image generated successfully!");
     } catch (err) {
       console.error("Generation error:", err);
-      alert("Generation failed. Please try again.");
+      toast.error("Generation failed. Please try again.");
     } finally {
       setGenerating(false);
     }
@@ -228,7 +240,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Total Generations</p>
-                  <p className="text-2xl font-bold mt-1">{generations.length}</p>
+                  <p className="text-2xl font-bold mt-1">{totalCount}</p>
                 </div>
                 <Sparkles className="h-8 w-8 text-violet-600/40" />
               </div>

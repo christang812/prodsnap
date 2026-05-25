@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "ProdSnap — AI Product Photography for E-Commerce Sellers",
@@ -31,8 +33,11 @@ export default function RootLayout({
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col font-sans">
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <ErrorBoundary>
+          <main className="flex-1">{children}</main>
+        </ErrorBoundary>
         <Footer />
+        <Toaster richColors closeButton position="top-center" />
       </body>
     </html>
   );

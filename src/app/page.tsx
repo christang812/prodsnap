@@ -322,9 +322,7 @@ export default function HomePage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className={`w-full ${
-                      plan.highlighted ? "" : "variant-outline"
-                    }`}
+                    className="w-full"
                     variant={plan.highlighted ? "default" : "outline"}
                     onClick={() => handleCheckout(plan.variantId)}
                   >
